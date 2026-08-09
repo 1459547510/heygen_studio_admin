@@ -1,0 +1,138 @@
+# HeyGenStudio
+
+HeyGen 号池中间层（**纯模型 Seedance 2**，网页 `generate-b-roll` 同款接口），对标 LeoStudio / KreaStudio，专供 **Sub2API** 对接。
+
+- 内部：邮箱密码登录拿 `access_token`（可带 `heygen_session`）、额度预留、低额度优先、并发槽、异步队列
+- 上游：`POST /v1/seedance2/submit` + `POST /v1/seedance2.batch_get`（`api2.heygen.com`）
+- 对外：Leo 兼容 `/v1/videos/*`（Sub2 可用 `platform=leo`）
+- 后台：邮箱密码导入/登录、启停、校验、生成日志
+
+## 快速启动
+
+```powershell
+cd D:\project\heygenstudio
+
+go mod tidy
+
+$env:HEYGENSTUDIO_ADMIN_PASSWORD = "change-me-admin"
+$env:HEYGENSTUDIO_API_KEY = "change-me-api-key"
+$env:HEYGENSTUDIO_SESSION_SECRET = "change-me-long-random-secret"
+$env:HEYGENSTUDIO_PROVIDER = "http"   # mock | http
+
+go run ./cmd/server
+```
+
+- Health: `http://127.0.0.1:19100/health`
+- Admin: `http://127.0.0.1:19100/admin`
+- API Base（给 Sub2）: `http://127.0.0.1:19100/v1`
+
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+|------|------|------|
+| `HEYGENSTUDIO_HOST` | `127.0.0.1` | 监听地址 |
+| `HEYGENSTUDIO_PORT` | `19100` | 端口（避开 Leo 18000 / Krea 19000） |
+| `HEYGENSTUDIO_DB` | `./data/app.db` | SQLite |
+| `HEYGENSTUDIO_ADMIN_PASSWORD` | 必填 | 后台密码 |
+| `HEYGENSTUDIO_API_KEY` | 必填 | Sub2 Bearer Key |
+| `HEYGENSTUDIO_SESSION_SECRET` | 必填 | 会话签名 + 凭据加密 |
+| `HEYGENSTUDIO_API_KEY_ENV_FILE` | 空 | 可热轮换 Key 文件 |
+| `HEYGENSTUDIO_PROVIDER` | `mock` | `mock` 本地联调；`http` 走真实网页 Seedance2 |
+
+## Sub2API 对接
+
+1. 分组平台选 `Leo`，开启视频生成
+2. 创建账号：类型 `API Key`
+3. Base URL：`http://127.0.0.1:19100/v1`
+4. API Key：与 `HEYGENSTUDIO_API_KEY` 相同
+5. 模型映射示例：
+
+```text
+seedance_2 -> seedance_2
+sd2 -> seedance_2
+```
+
+6. 连接测试应请求 `/health` 成功
+
+## 对外接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/health` | 探活（公开） |
+| POST | `/v1/videos/generations` | 同步生成 |
+| POST | `/v1/videos/generations` + `Prefer: respond-async` | 异步 202，`job_id` 为整数 |
+| GET | `/v1/videos/jobs/:id` | 查任务 |
+| DELETE | `/v1/videos/jobs/:id` | 取消 pending |
+| GET | `/v1/models` | 模型列表 |
+
+鉴权：`Authorization: Bearer <HEYGENSTUDIO_API_KEY>`
+
+### 同步示例
+
+```bash
+curl -X POST "http://127.0.0.1:19100/v1/videos/generations" \
+  -H "Authorization: Bearer $HEYGENSTUDIO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"seedance_2","prompt":"cinematic ocean waves at sunset","resolution":"720p","duration":4}'
+```
+
+### 异步示例
+
+```bash
+curl -X POST "http://127.0.0.1:19100/v1/videos/generations" \
+  -H "Authorization: Bearer $HEYGENSTUDIO_API_KEY" \
+  -H "Prefer: respond-async" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"seedance_2","prompt":"ocean sunset aerial","duration":4}'
+```
+
+## 调度策略
+
+1. **参数预审**：非法分辨率/时长直接 400，不进号池
+2. **额度预留**：`estimate * 1.05`，可用额度 = 余额 − 未结算预留
+3. **低额度优先**：`ORDER BY available ASC, last_used ASC`
+4. **每号并发**：默认 2
+5. **失败分类**：400/422 不换号；401/403 冷却；额度不足标 DEPLETED 换号；429/5xx 换号
+
+## Provider
+
+| 模式 | 用途 |
+|------|------|
+| `mock` | 本地/测试，返回样例 MP4 |
+| `http` | 真实驱动：邮箱登录 → `seedance2/submit` + `seedance2.batch_get`（默认 `seedance_2`，最短 4s） |
+
+后台支持：
+
+- 邮箱+密码导入并登录（网页号）
+- 也支持离线存密码 / 存 access_token
+- 校验（只读 `seedance2.list`，不扣积分）
+- Sub2 接入 Key 轮换
+
+## 目录
+
+```
+cmd/server          入口
+internal/config     配置
+internal/heygen     驱动（mock + http）
+internal/service    调度 / 模型 / 队列
+internal/store      SQLite
+internal/server     Gin API + Admin
+docs/               对接与驱动笔记
+```
+
+## 测试账号说明
+
+你提供的 `HP3FREE-32DL5` 已对 `https://api.heygen.com` 做过探测：
+
+- 端点 `GET /v2/user/remaining_quota` 存在
+- 多种鉴权头均返回 **401**
+
+因此它目前**不能**当作有效 `X-Api-Key` 使用，更像兑换码 / 未激活码 / 非 API Key 形态。
+可先用 Admin「离线导入」把 key 放进号池，待拿到真实 dashboard API Key 后再「校验/同步额度」。
+
+## 开发
+
+```powershell
+go test ./...
+go build -o bin/heygenstudio.exe ./cmd/server
+```
