@@ -452,3 +452,63 @@ go run ./cmd/server
 - `data/app.db`: Runtime account ID `2` was added; the database remains ignored by Git and no credential is present in source files.
 - `progress.md`: Records the requested import and the deliberate absence of live testing.
 - Rollback: authenticate to the local admin and run `DELETE /admin/api/accounts/2`; this removes only the imported account and does not change source code.
+
+## 2026-08-11 - Task: Restore Chrome 151 CDP interoperability
+
+### What was done
+
+- Upgraded the Go toolchain requirement to 1.26 and moved `chromedp/cdproto` from the 2024 protocol snapshot to the current Chrome 151-compatible releases.
+- Added regression coverage for the two Chrome 151 enum values that the pre-fix browser session could not decode, while leaving the Magic-Link-only Bearer capture gate and Stripe payment boundary unchanged.
+- Documented the new build requirement and browser protocol compatibility rationale.
+
+### Testing
+
+- The pre-fix live flow reached the verified Magic Link and failed with `HeyGen browser session did not expose an access token`; its log repeatedly reported unknown `IPAddressSpace=Loopback` and `ClientNavigationReason=initialFrameNavigation` values.
+- `go test ./internal/subscription -run 'TestChrome151ProtocolEnumsAreSupported|TestChromeFlowCapturesBearerOnlyAfterMagicLink' -count=1` passed.
+- `go test ./... -count=1`, `go vet ./...`, `go build -o %TEMP%\heygenstudio-codex\heygenstudio-final.exe ./cmd/server`, and `git diff --check` passed with Go 1.26.5; `git diff --check` reported only existing LF/CRLF conversion warnings.
+- The rebuilt server returned health `ok`; its live Chrome 151 session emitted zero instances of the two former CDP decode errors.
+- The post-fix real-account flow progressed through signup but did not receive a new Magic Link within the mailbox polling window, so token capture, password reset, checkout, and payment were not reached. The account pool remained empty and no payment action occurred.
+
+### Notes
+
+- `go.mod`: Raises the build baseline to Go 1.26 and pins Chrome 151-compatible `chromedp/cdproto` versions.
+- `go.sum`: Records the upgraded browser automation dependency graph.
+- `internal/subscription/chrome_test.go`: Regresses the exact Chrome 151 protocol enum values observed in the failed live session.
+- `README.md`: States the Go 1.26 build requirement.
+- `docs/admin-menu.md`: Documents why the subscription browser requires the current CDP stack.
+- `progress.md`: Records the baseline, repair, verification evidence, and remaining live-mail limitation.
+- Rollback point: run `git restore --source=HEAD -- README.md docs/admin-menu.md go.mod go.sum internal/subscription/chrome_test.go`, keep this append-only history entry, rebuild with the prior Go 1.22 toolchain, and do not modify the account database.
+
+## 2026-08-11 - Task: Live-verify the Pro registration and Stripe handoff
+
+### What was done
+
+- Repaired the existing server-owned workflow without replacing its registration, mailbox, password-reset, checkout, callback, or import stages.
+- Filtered verification-code messages out of Magic Link discovery, restored authenticated request/session capture on Chrome 151, and added a password re-login before checkout.
+- Updated the live page interactions for visible login fields, direct Stripe redirects, promotion-code auto-application, Card payment selection, and Stripe secure-frame readiness.
+- Kept card details and final payment outside the application. The post-payment importer now falls back to the saved email/password when the browser does not expose a reusable token.
+- Documented that the automated flow needs no manual browser control but still requires a compatible Chrome/Edge executable on the deployment host.
+
+### Testing
+
+- Both authorized mailbox accounts independently completed signup, Magic Link verification, password setup, password login, Pro monthly selection, promotion-code application, and Stripe Card-form readiness. Each reached `waiting_payment` and was canceled through `DELETE /admin/api/subscriptions/:id`; no payment or account-pool import occurred.
+- Live failures were reproduced and isolated at the CDP enum parser, verification-email classification, stale Magic Link session, password-login submission, direct Stripe redirect, controlled promotion-code input, and Card radio/secure-frame checks before the corresponding minimal fixes.
+- `TestManagerCompletesPasswordCheckoutAndPersistence` and `TestManagerFallsBackToPasswordWhenBrowserTokenIsUnavailable` passed, covering callback-driven persistence and the password import fallback without a real charge.
+- `go test ./... -count=1`, `go vet ./...`, `go build -o %TEMP%\heygenstudio-codex\heygenstudio-final.exe ./cmd/server`, and `git diff --check` passed with Go 1.26.5. The diff check reported only LF/CRLF conversion warnings.
+- The final local service returned health `ok`. No mailbox password, HeyGen password, promotion code, payment card data, Magic Link, session token, or Bearer token was written to tracked source or documentation.
+
+### Notes
+
+- `README.md`: Documents the Go 1.26 baseline and the Chrome/Edge deployment requirement.
+- `docs/admin-menu.md`: Documents Chrome 151 compatibility, browser availability, and the unchanged payment-data boundary.
+- `go.mod`: Updates the Go baseline and browser automation dependencies for Chrome 151.
+- `go.sum`: Records the upgraded dependency checksums.
+- `internal/mailbridge/client.go`: Restricts Magic Link polling to link messages instead of verification-code messages.
+- `internal/mailbridge/client_test.go`: Covers Magic Link and verification-code classification.
+- `internal/server/templates.go`: Aligns client-side password validation with HeyGen's live password policy.
+- `internal/subscription/chrome.go`: Adds session telemetry and the live-compatible login, checkout, promotion-code, and Card-form interactions.
+- `internal/subscription/chrome_test.go`: Covers Chrome 151 enums and trusted authenticated-header capture ordering.
+- `internal/subscription/manager.go`: Re-logs in after password setup and falls back to password import when no browser token is available.
+- `internal/subscription/manager_test.go`: Covers re-login, strong-password validation, token persistence, and password-import fallback.
+- `progress.md`: Records the live parity audit, verification evidence, deployment boundary, and rollback point.
+- Rollback point: restore the eleven source/documentation files above (excluding this append-only log) from commit `fc3c2eb`, then run `go mod download`, `go test ./... -count=1`, and `go build ./cmd/server`. The two live test accounts retain the configured password; neither completed payment or entered the local account pool.

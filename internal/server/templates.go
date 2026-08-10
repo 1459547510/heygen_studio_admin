@@ -279,7 +279,7 @@ th{color:var(--muted);font-weight:600}
                   <div class="subscription-grid">
                     <label class="subscription-field">注册邮箱<input id="subscriptionEmail" type="email" autocomplete="email" placeholder="name@example.com"/></label>
                     <label class="subscription-field">收件箱密码<input id="subscriptionMailPassword" type="password" autocomplete="off" placeholder="mail.com 邮箱密码"/></label>
-                    <label class="subscription-field">设置密码 <small>至少 8 位且包含数字</small><input id="subscriptionPassword" type="password" autocomplete="new-password" placeholder="设置 HeyGen 登录密码"/></label>
+                    <label class="subscription-field">设置密码 <small>至少 8 位，含大小写、数字和特殊字符</small><input id="subscriptionPassword" type="password" autocomplete="new-password" placeholder="设置 HeyGen 登录密码"/></label>
                     <label class="subscription-field">优惠码<input id="subscriptionPromo" autocomplete="off" placeholder="Pro 三个月优惠码"/></label>
                     <label class="subscription-field full">代理地址 <small>可选</small><input id="subscriptionProxy" autocomplete="off" placeholder="http://user:pass@host:port"/></label>
                   </div>
@@ -675,6 +675,7 @@ async function startSubscription(){
   const password=document.getElementById('subscriptionPassword').value;
   const promo=document.getElementById('subscriptionPromo').value.trim();
   if(!email.includes('@')||!mailPassword||!password||!promo){setSubscriptionMessage('请填写邮箱、收件箱密码、HeyGen 密码和优惠码。','error');return;}
+  if(password.length<8||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9\s]/.test(password)){setSubscriptionMessage('HeyGen 密码至少 8 位，并包含大写、小写、数字和特殊字符。','error');return;}
   button.disabled=true;
   setSubscriptionMessage('正在启动自动开通任务……','busy');
   try{

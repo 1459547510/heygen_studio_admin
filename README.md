@@ -133,6 +133,8 @@ docs/               对接与驱动笔记
 
 ## 开发
 
+构建需要 Go 1.26，以使用兼容 Chrome 151 协议事件的 `chromedp/cdproto` 版本。
+
 ```powershell
 go test ./...
 go build -o bin/heygenstudio.exe ./cmd/server
@@ -146,6 +148,7 @@ The admin import page starts the complete registration workflow with `POST /admi
 - The promotion code is applied automatically. The flow stops at the Stripe card form; card number, expiry, CVC, and the final payment confirmation stay in Stripe and never enter this project.
 - After HeyGen redirects to `/callback?callback=subscription`, the server validates the live quota and persists the account/session/password. `DELETE /admin/api/subscriptions/:id` cancels an active flow.
 - Set `HEYGENSTUDIO_CHROME` when Chrome/Edge is not discoverable on `PATH`.
+- The flow is server-driven and needs no manual browser control, but it is not browserless: the host must provide a compatible Chrome/Edge executable. A pure HTTP fallback is not implemented.
 
 The embedded mailbox listener remains available to the protected `POST /admin/api/mail/heygen-link` endpoint for diagnostics, but the Pro flow uses it internally and no longer requires a manual link handoff.
 

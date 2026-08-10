@@ -21,6 +21,8 @@
 - After Stripe returns `/callback?callback=subscription`, the live quota is validated and the account/session/password are persisted. Card number, expiry, CVC, and final payment confirmation never pass through the admin API.
 - The diagnostic `POST /admin/api/mail/heygen-link` endpoint remains protected, but the page no longer requires a manual link handoff or a second login.
 - Runtime no longer reads `D:\project\mail-get-code`, starts a separate mail service, or requires npm packages; Go materializes the embedded transport and starts a local Node bridge on demand.
+- 构建要求 Go 1.26；订阅浏览器使用与 Chrome 151 协议事件兼容的 `chromedp/cdproto`，避免认证请求事件因未知枚举值被丢弃。
+- 该流程由服务端自动驱动，不依赖人工操作浏览器，但部署主机仍必须安装可执行的 Chrome/Edge；当前没有纯 HTTP 回退，不应在无浏览器主机上启用 Pro 自动开通。
 - Link extraction accepts only `https://auth.heygen.com` and `https://app.heygen.com`. Mail HTML is not returned to the admin page.
 - The mailbox password is used only for the current listener request. The bridge may persist a session cache, but it does not write the password to the HeyGen account pool or SQLite.
 

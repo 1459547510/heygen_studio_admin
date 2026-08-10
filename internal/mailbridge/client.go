@@ -172,7 +172,7 @@ func (c *Client) FindHeyGenLink(ctx context.Context, email, password string, aft
 			return LinkResult{}, err
 		}
 		for _, message := range messages {
-			if !isHeyGenMessage(message) || !isAfter(message.Date, after) {
+			if !isHeyGenLinkMessage(message) || !isAfter(message.Date, after) {
 				continue
 			}
 			key := message.ID + "\x00" + message.Date
@@ -386,9 +386,12 @@ func fsWalk(source fs.FS, dir, root string) error {
 	return nil
 }
 
-func isHeyGenMessage(message Message) bool {
+func isHeyGenLinkMessage(message Message) bool {
 	haystack := strings.ToLower(strings.TrimSpace(message.Subject + " " + message.From + " " + message.Snippet))
-	return strings.Contains(haystack, "heygen") || strings.Contains(haystack, "@heygen.com")
+	if !strings.Contains(haystack, "heygen") && !strings.Contains(haystack, "@heygen.com") {
+		return false
+	}
+	return strings.Contains(haystack, "magic link") || strings.Contains(haystack, "login link")
 }
 
 func isHeyGenPasswordMessage(message Message) bool {

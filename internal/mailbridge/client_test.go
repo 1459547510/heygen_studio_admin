@@ -22,6 +22,15 @@ func TestExtractHeyGenLinkAllowlist(t *testing.T) {
 	}
 }
 
+func TestHeyGenLinkMessageClassification(t *testing.T) {
+	if !isHeyGenLinkMessage(Message{Subject: "Your HeyGen Magic Link", From: "HeyGen <no-reply@heygen.com>"}) {
+		t.Fatal("expected Magic Link message to be accepted")
+	}
+	if isHeyGenLinkMessage(Message{Subject: "Your HeyGen Verification Code", From: "HeyGen <no-reply@heygen.com>"}) {
+		t.Fatal("verification-code message must not enter the Magic Link flow")
+	}
+}
+
 func TestExtractHeyGenLinkUnwrapsMailComDerefer(t *testing.T) {
 	raw := `<a href="../../../derefer?destination=https%3A%2F%2Fauth.heygen.com%2Fsignup%3Ftoken%3Dabc%26next%3D1">continue</a>`
 	got := extractHeyGenLink(raw)

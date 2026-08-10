@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/heygen-studio/heygenstudio/internal/mailbridge"
 	"github.com/heygen-studio/heygenstudio/internal/store"
@@ -67,6 +68,7 @@ type PasswordResetter interface {
 
 type AccountImporter interface {
 	AddAccountWithCredential(context.Context, string, string, string, string) (store.Account, error)
+	AddAccountWithPassword(context.Context, string, string, string) (store.Account, error)
 }
 
 type BrowserFactory interface {
@@ -77,6 +79,7 @@ type BrowserFlow interface {
 	SubmitSignup(context.Context, string) error
 	WaitSignupSent(context.Context, func(bool)) error
 	OpenMagicLink(context.Context, string) (string, error)
+	LoginWithPassword(context.Context, string, string) error
 	OpenMonthlyCheckout(context.Context, string) error
 	WaitPayment(context.Context) error
 	Close() error
@@ -118,7 +121,7 @@ func (m *Manager) Start(req StartRequest) (Status, error) {
 		return Status{}, fmt.Errorf("mail.com password is required")
 	}
 	if !validPassword(req.Password) {
-		return Status{}, fmt.Errorf("HeyGen password must be at least 8 characters and contain a digit")
+		return Status{}, fmt.Errorf("HeyGen password must be at least 8 characters and contain uppercase, lowercase, digit, and special characters")
 	}
 	if req.PromoCode == "" {
 		return Status{}, fmt.Errorf("promotion code is required")
@@ -253,6 +256,10 @@ func (m *Manager) run(ctx context.Context, id string, req StartRequest) {
 		return
 	}
 	req.MailPassword = ""
+	if err := browser.LoginWithPassword(ctx, req.Email, req.Password); err != nil {
+		m.fail(id, err)
+		return
+	}
 
 	m.update(id, StateOpeningCheckout, "Opening the Pro monthly Stripe checkout and applying the promotion code", nil)
 	if err := browser.OpenMonthlyCheckout(ctx, req.PromoCode); err != nil {
@@ -270,7 +277,11 @@ func (m *Manager) run(ctx context.Context, id string, req StartRequest) {
 	var account store.Account
 	var importErr error
 	for attempt := 0; attempt < 10; attempt++ {
-		account, importErr = m.accounts.AddAccountWithCredential(ctx, req.Email, credential, req.Password, req.Proxy)
+		if strings.TrimSpace(credential) == "" {
+			account, importErr = m.accounts.AddAccountWithPassword(ctx, req.Email, req.Password, req.Proxy)
+		} else {
+			account, importErr = m.accounts.AddAccountWithCredential(ctx, req.Email, credential, req.Password, req.Proxy)
+		}
 		if importErr == nil {
 			break
 		}
@@ -337,12 +348,20 @@ func validPassword(password string) bool {
 	if len(password) < 8 {
 		return false
 	}
+	var upper, lower, digit, special bool
 	for _, r := range password {
-		if r >= '0' && r <= '9' {
-			return true
+		switch {
+		case unicode.IsUpper(r):
+			upper = true
+		case unicode.IsLower(r):
+			lower = true
+		case unicode.IsDigit(r):
+			digit = true
+		case !unicode.IsSpace(r):
+			special = true
 		}
 	}
-	return false
+	return upper && lower && digit && special
 }
 
 func terminal(state string) bool {
