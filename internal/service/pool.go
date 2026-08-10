@@ -458,6 +458,22 @@ func (p *HeyGenPool) AddAccountWithPassword(ctx context.Context, email, password
 	return p.store.UpsertAccountByEmail(email, token, password, proxy, bal)
 }
 
+// AddAccountWithCredential validates and stores a browser-authenticated account.
+func (p *HeyGenPool) AddAccountWithCredential(ctx context.Context, email, credential, password, proxy string) (store.Account, error) {
+	credential = strings.TrimSpace(credential)
+	if credential == "" {
+		return store.Account{}, newPublicError(400, "credential is required")
+	}
+	bal, err := p.api.ValidateCredential(ctx, credential, proxy)
+	if err != nil {
+		return store.Account{}, err
+	}
+	if bal < 0 {
+		return store.Account{}, &heygen.ProviderError{Kind: heygen.KindUnavailable, Message: "account quota unavailable after browser login", Status: 503}
+	}
+	return p.store.UpsertAccountByEmail(email, credential, password, proxy, bal)
+}
+
 // ReLoginAccount refreshes access token from stored password.
 func (p *HeyGenPool) ReLoginAccount(ctx context.Context, id int64) (store.Account, error) {
 	acc, err := p.store.GetAccount(id)

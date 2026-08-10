@@ -92,7 +92,60 @@ th{color:var(--muted);font-weight:600}
 .video-result{min-height:52px;padding:12px 0 0;color:var(--muted)}
 .video-result video{display:block;width:min(720px,100%);max-height:420px;margin-top:12px;background:#000}
 .credit-rate{font-variant-numeric:tabular-nums}
+.import-workspace{display:grid;gap:18px;min-width:0}
+.import-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.import-heading h2{margin:3px 0 6px;font-size:1.25rem;letter-spacing:0}
+.import-eyebrow{margin:0;color:var(--accent);font-size:.72rem;font-weight:800;text-transform:uppercase}
+.import-live{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:7px 10px;border:1px solid #2d4d43;border-radius:6px;background:#11251f;color:var(--ok);font-size:.78rem;font-weight:700}
+.import-live-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.import-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;min-width:0}
+.import-methods{display:grid;align-content:start;gap:6px}
+.import-method{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:62px;padding:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);text-align:left}
+.import-method:hover{border-color:#314468;background:#111c31}
+.import-method.active{border-color:#3a5f9d;background:#152744}
+.import-method-icon{display:grid;width:30px;height:30px;place-items:center;border-radius:6px;background:#1c2b49;color:var(--accent);font-size:1rem}
+.import-method-copy{display:grid;gap:2px;min-width:0}
+.import-method-copy strong{font-size:.86rem}
+.import-method-copy small{color:var(--muted);font-size:.72rem;font-weight:500;white-space:normal}
+.import-canvas{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.import-panel{display:none;gap:18px;padding:20px}
+.import-panel.active{display:grid}
+.import-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.import-panel-head h3{margin:0 0 5px;color:var(--text);font-size:1rem}
+.import-step{display:grid;width:30px;height:30px;place-items:center;flex:0 0 auto;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:.72rem;font-weight:800}
+.import-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.import-field{display:grid;gap:7px;min-width:0;color:var(--text);font-size:.8rem;font-weight:700}
+.import-field.full{grid-column:1/-1}
+.import-field small{color:var(--muted);font-size:.7rem;font-weight:500}
+.import-field textarea{resize:vertical;min-height:112px}
+.import-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:2px}
+.import-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:150px}
+.import-primary{background:#4f7ee8}
+.import-primary:hover{background:#416fda}
+.import-caption{color:var(--muted);font-size:.75rem}
+.import-feedback{display:none;min-height:42px;align-items:center;gap:9px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#0f1829;color:var(--muted);font-size:.82rem;white-space:pre-wrap}
+.import-feedback.visible{display:flex}
+.import-feedback.success{border-color:#2d594a;background:#10251f;color:var(--ok)}
+.import-feedback.error{border-color:#63343d;background:#28171d;color:#ff9aa8}
+.import-feedback.busy{border-color:#365583;background:#14233b;color:#a9c6ff}
+.import-batch-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:.75rem}
+.subscription-flow{display:grid;gap:18px}
+.subscription-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.subscription-field{display:grid;gap:7px;min-width:0;color:var(--text);font-size:.8rem;font-weight:700}
+.subscription-field.full{grid-column:1/-1}
+.subscription-field small{color:var(--muted);font-size:.7rem;font-weight:500}
+  .subscription-warning{display:flex;align-items:flex-start;gap:9px;border:1px solid #5c4c28;border-radius:8px;padding:10px 12px;background:#261f12;color:#f0d48a;font-size:.78rem;line-height:1.5}
+  .subscription-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .subscription-progress-step{display:grid;gap:5px;min-width:0;border-top:2px solid var(--line);padding-top:9px;color:var(--muted);font-size:.72rem}
+  .subscription-progress-step b{font-size:.68rem;font-variant-numeric:tabular-nums}
+  .subscription-progress-step.active{border-color:var(--accent);color:#b9d0ff}
+  .subscription-progress-step.done{border-color:var(--ok);color:var(--ok)}
+  .subscription-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+  .subscription-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:170px}
+  .subscription-secondary{border:1px solid var(--line);background:#1b2742}
+  .subscription-secondary:disabled,.import-primary:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;inset:0 auto 0 0;width:min(280px,84vw);z-index:20;transform:translateX(-100%);transition:transform .2s ease;flex-direction:column;flex-wrap:nowrap}.sidebar-nav{width:100%}body.sidebar-open .sidebar{transform:translateX(0)}.sidebar-backdrop{position:fixed;inset:0;z-index:10;border:0;background:rgba(0,0,0,.5)}body.sidebar-open .sidebar-backdrop{display:block}.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}.sidebar-toggle{display:inline-grid;place-items:center}.grid{grid-template-columns:repeat(2,1fr)}.video-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){main{padding:16px}.import-heading{display:grid}.import-live{justify-self:start}.import-layout{grid-template-columns:1fr}.import-methods{grid-template-columns:repeat(2,minmax(0,1fr))}.import-method{grid-template-columns:1fr;justify-items:center;text-align:center;min-height:84px}.import-method-copy small{display:none}.import-fields,.subscription-grid,.subscription-progress{grid-template-columns:1fr}.import-field.full,.subscription-field.full{grid-column:auto}.import-actions,.subscription-actions{align-items:stretch}.import-actions button,.subscription-actions button{width:100%}}
 </style>
 </head>
 <body>
@@ -147,32 +200,108 @@ th{color:var(--muted);font-weight:600}
       </section>
 
       <section class="panel" id="panel-import">
-        <section class="card">
-          <h3>导入网页账号（邮箱+密码，推荐）</h3>
-          <div class="row">
-            <input id="impEmail" placeholder="email" style="max-width:280px"/>
-            <input id="impPassword" type="password" placeholder="password" style="max-width:220px"/>
-            <input id="impProxy" placeholder="proxy 可选" style="max-width:240px"/>
+        <section class="import-workspace">
+          <div class="import-heading">
+            <div>
+              <p class="import-eyebrow">Account pool</p>
+              <h2>添加账号</h2>
+              <p class="muted">选择一种凭据来源。邮箱登录成功后会读取实时额度并保存账号。</p>
+            </div>
+            <span class="import-live"><span class="import-live-dot"></span>HTTP 实时验证</span>
           </div>
-          <div class="row" style="margin-top:10px">
-            <label class="muted"><input type="checkbox" id="impOffline"/> 仅存密码（不立即登录）</label>
-            <button type="button" onclick="importEmail()">登录入库</button>
+          <div class="import-layout">
+            <div class="import-methods" role="tablist" aria-label="账号导入方式">
+              <button id="import-mode-email" class="import-method active" type="button" role="tab" aria-selected="true" aria-controls="import-panel-email" data-import-mode="email">
+                <span class="import-method-icon">↪</span><span class="import-method-copy"><strong>邮箱登录</strong><small>实时登录并读取额度</small></span>
+              </button>
+              <button id="import-mode-token" class="import-method" type="button" role="tab" aria-selected="false" aria-controls="import-panel-token" data-import-mode="token">
+                <span class="import-method-icon">⌁</span><span class="import-method-copy"><strong>Token 凭据</strong><small>保存已有会话凭据</small></span>
+              </button>
+              <button id="import-mode-batch" class="import-method" type="button" role="tab" aria-selected="false" aria-controls="import-panel-batch" data-import-mode="batch">
+                <span class="import-method-icon">≡</span><span class="import-method-copy"><strong>批量账号</strong><small>逐个登录并返回结果</small></span>
+              </button>
+              <button id="import-mode-subscription" class="import-method" type="button" role="tab" aria-selected="false" aria-controls="import-panel-subscription" data-import-mode="subscription">
+                <span class="import-method-icon">◆</span><span class="import-method-copy"><strong>Pro 开通</strong><small>注册、优惠码与订阅</small></span>
+              </button>
+            </div>
+            <div class="import-canvas">
+              <div class="import-panel active" id="import-panel-email" role="tabpanel" aria-labelledby="import-mode-email">
+                <div class="import-panel-head">
+                  <div><h3>邮箱登录</h3><div class="muted">登录成功、额度可读后才会写入账号池。</div></div>
+                  <span class="import-step">01</span>
+                </div>
+                <div class="import-fields">
+                  <label class="import-field">邮箱<input id="impEmail" type="email" autocomplete="username" placeholder="name@example.com"/></label>
+                  <label class="import-field">密码<input id="impPassword" type="password" autocomplete="current-password" placeholder="输入网页登录密码"/></label>
+                  <label class="import-field full">代理地址 <small>可选</small><input id="impProxy" placeholder="http://user:pass@host:port"/></label>
+                </div>
+                <div class="import-actions">
+                  <span class="import-caption">成功后自动保存凭据与实时额度</span>
+                  <button id="impEmailSubmit" class="import-primary" type="button" onclick="importEmail()"><span>↪</span>登录并保存</button>
+                </div>
+              </div>
+              <div class="import-panel" id="import-panel-token" role="tabpanel" aria-labelledby="import-mode-token" hidden>
+                <div class="import-panel-head">
+                  <div><h3>Token 凭据</h3><div class="muted">粘贴已有会话 Token，保存后可在账号列表同步额度。</div></div>
+                  <span class="import-step">02</span>
+                </div>
+                <div class="import-fields">
+                  <label class="import-field">账号标识 <small>可选</small><input id="impLabel" placeholder="邮箱或自定义标签"/></label>
+                  <label class="import-field">代理地址 <small>可选</small><input id="impTokenProxy" placeholder="http://user:pass@host:port"/></label>
+                  <label class="import-field full">Token / Cookie<textarea id="impKey" rows="3" placeholder="access_token 或 token||cookie"></textarea></label>
+                </div>
+                <div class="import-actions">
+                  <span class="import-caption">凭据不会显示在账号列表中</span>
+                  <button class="import-primary" type="button" onclick="importToken()"><span>⌁</span>保存 Token</button>
+                </div>
+              </div>
+              <div class="import-panel" id="import-panel-batch" role="tabpanel" aria-labelledby="import-mode-batch" hidden>
+                <div class="import-panel-head">
+                  <div><h3>批量账号</h3><div class="muted">每行一个邮箱和密码，服务端按顺序登录并写入成功账号。</div></div>
+                  <span class="import-step">03</span>
+                </div>
+                <div class="import-fields">
+                  <label class="import-field full">统一代理 <small>可选</small><input id="impBatchProxy" placeholder="http://user:pass@host:port"/></label>
+                  <label class="import-field full">账号清单<textarea id="impLines" rows="9" placeholder="a@example.com----password1&#10;b@example.com----password2"></textarea></label>
+                </div>
+                <div class="import-batch-meta"><span id="importBatchCount">0 个账号</span><span>失败项不会覆盖已有账号</span></div>
+                <div class="import-actions">
+                  <span class="import-caption">逐个请求，避免同时触发上游登录限制</span>
+                  <button id="impBatchSubmit" class="import-primary" type="button" onclick="importBatch()"><span>≡</span>开始批量登录</button>
+                </div>
+              </div>
+              <div class="import-panel" id="import-panel-subscription" role="tabpanel" aria-labelledby="import-mode-subscription" hidden>
+                <div class="import-panel-head">
+                  <div><h3>自动注册并开通 Pro 月付</h3><div class="muted">自动注册、验证邮箱、设置密码并打开 Stripe 月付卡表单。</div></div>
+                  <span class="import-step">04</span>
+                </div>
+                <div class="subscription-flow">
+                  <div class="subscription-grid">
+                    <label class="subscription-field">注册邮箱<input id="subscriptionEmail" type="email" autocomplete="email" placeholder="name@example.com"/></label>
+                    <label class="subscription-field">收件箱密码<input id="subscriptionMailPassword" type="password" autocomplete="off" placeholder="mail.com 邮箱密码"/></label>
+                    <label class="subscription-field">设置密码 <small>至少 8 位且包含数字</small><input id="subscriptionPassword" type="password" autocomplete="new-password" placeholder="设置 HeyGen 登录密码"/></label>
+                    <label class="subscription-field">优惠码<input id="subscriptionPromo" autocomplete="off" placeholder="Pro 三个月优惠码"/></label>
+                    <label class="subscription-field full">代理地址 <small>可选</small><input id="subscriptionProxy" autocomplete="off" placeholder="http://user:pass@host:port"/></label>
+                  </div>
+                  <div class="subscription-progress" id="subscriptionProgress" aria-label="自动开通进度">
+                    <div class="subscription-progress-step" data-subscription-step="0"><b>01</b><span>注册</span></div>
+                    <div class="subscription-progress-step" data-subscription-step="1"><b>02</b><span>邮箱验证</span></div>
+                    <div class="subscription-progress-step" data-subscription-step="2"><b>03</b><span>设置密码</span></div>
+                    <div class="subscription-progress-step" data-subscription-step="3"><b>04</b><span>打开月付</span></div>
+                    <div class="subscription-progress-step" data-subscription-step="4"><b>05</b><span>等待付款</span></div>
+                    <div class="subscription-progress-step" data-subscription-step="5"><b>06</b><span>校验入库</span></div>
+                  </div>
+                  <div class="subscription-warning"><span>!</span><span>Stripe 卡号、有效期和安全码只在官方页面填写；后台只等待付款回调，不保存或代提交银行卡。</span></div>
+                  <div class="subscription-actions">
+                    <button id="subscriptionStartButton" class="import-primary" type="button" onclick="startSubscription()"><span>▶</span>开始自动开通</button>
+                    <button id="subscriptionCancelButton" class="subscription-secondary" type="button" onclick="cancelSubscription()" hidden><span>×</span>取消任务</button>
+                  </div>
+                  <div id="subscriptionMsg" class="import-feedback" role="status" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <h3 style="margin-top:16px">或导入 access_token / API Key</h3>
-          <div class="row">
-            <input id="impLabel" placeholder="label 可选" style="max-width:220px"/>
-            <input id="impBalance" type="number" placeholder="初始额度(可0)" value="0" style="max-width:140px"/>
-          </div>
-          <textarea id="impKey" rows="2" placeholder="access_token 或 token||cookie" style="margin-top:8px"></textarea>
-          <div class="row" style="margin-top:10px">
-            <button type="button" onclick="importToken()">导入 Token</button>
-          </div>
-          <h3 style="margin-top:16px">批量导入（email----password 一行一个）</h3>
-          <textarea id="impLines" rows="5" placeholder="a@mail.com----pass1&#10;b@mail.com----pass2"></textarea>
-          <div class="row" style="margin-top:10px">
-            <button type="button" onclick="importBatch()">批量导入</button>
-          </div>
-          <div id="importMsg" class="muted" style="margin-top:8px"></div>
+          <div id="importMsg" class="import-feedback" role="status" aria-live="polite"></div>
         </section>
       </section>
 
@@ -263,6 +392,21 @@ function setSidebar(open){
 function toggleSidebar(){setSidebar(!document.body.classList.contains('sidebar-open'))}
 function closeSidebar(){setSidebar(false)}
 document.querySelectorAll('[data-panel]').forEach(btn=>btn.addEventListener('click',()=>activatePanel(btn.dataset.panel)));
+function setImportMode(mode){
+  const selected=['email','token','batch','subscription'].includes(mode)?mode:'email';
+  document.querySelectorAll('[data-import-mode]').forEach(btn=>{
+    const active=btn.dataset.importMode===selected;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-selected',String(active));
+  });
+  document.querySelectorAll('.import-panel').forEach(panel=>{
+    const active=panel.id==='import-panel-'+selected;
+    panel.classList.toggle('active',active);
+    panel.hidden=!active;
+  });
+  return selected;
+}
+document.querySelectorAll('[data-import-mode]').forEach(btn=>btn.addEventListener('click',()=>setImportMode(btn.dataset.importMode)));
 async function jget(url){const r=await fetch(url); if(!r.ok) throw new Error(await r.text()); return r.json();}
 async function jpost(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); const t=await r.text(); let d={}; try{d=JSON.parse(t)}catch(e){d={raw:t}}; if(!r.ok) throw new Error((d.error&&d.error.message)||t); return d;}
 async function jpatch(url,body){const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); const t=await r.text(); let d={}; try{d=JSON.parse(t)}catch(e){d={raw:t}}; if(!r.ok) throw new Error((d.error&&d.error.message)||t); return d;}
@@ -376,47 +520,189 @@ async function loadIntegration(){
     'Sub2 Key: <code>'+esc(d.api_key_masked)+'</code><br/>'+
     'Provider: <code>'+esc(d.provider_mode)+'</code>';
 }
+function setImportFeedback(message,state){
+  const target=document.getElementById('importMsg');
+  target.textContent=message||'';
+  target.className='import-feedback'+(message?' visible':'')+(state?' '+state:'');
+}
+function parseBatchAccounts(value){
+  const entries=[];
+  const invalid=[];
+  String(value||'').split(/\r?\n/).forEach((raw,index)=>{
+    const line=raw.trim();
+    if(!line)return;
+    const separator=line.indexOf('----');
+    if(separator<=0){invalid.push('第 '+(index+1)+' 行格式错误');return;}
+    const email=line.slice(0,separator).trim();
+    const password=line.slice(separator+4).trim();
+    if(!email.includes('@')||!password){invalid.push('第 '+(index+1)+' 行邮箱或密码无效');return;}
+    entries.push({email:email,password:password});
+  });
+  return {entries:entries,invalid:invalid};
+}
+function updateBatchCount(){
+  const parsed=parseBatchAccounts(document.getElementById('impLines').value);
+  const suffix=parsed.invalid.length?' · '+parsed.invalid.length+' 行待修正':'';
+  document.getElementById('importBatchCount').textContent=parsed.entries.length+' 个账号'+suffix;
+}
+document.getElementById('impLines').addEventListener('input',updateBatchCount);
 async function importEmail(){
-  const msg=document.getElementById('importMsg');
+  const button=document.getElementById('impEmailSubmit');
+  const email=document.getElementById('impEmail').value.trim();
+  const password=document.getElementById('impPassword').value;
+  if(!email.includes('@')||!password){setImportFeedback('请填写有效邮箱和密码。','error');return;}
+  button.disabled=true;
+  setImportFeedback('正在登录并读取实时额度…','busy');
   try{
-    const offline=document.getElementById('impOffline').checked;
-    const d=await jpost('/admin/api/accounts/import',{
-      email:document.getElementById('impEmail').value,
-      password:document.getElementById('impPassword').value,
-      proxy:document.getElementById('impProxy').value,
-      offline:offline,
-      login:!offline
+    const d=await jpost('/admin/api/accounts/login',{
+      email:email,
+      password:password,
+      proxy:document.getElementById('impProxy').value.trim()
     });
-    msg.textContent='导入成功 id='+d.id+' balance='+d.balance;
+    document.getElementById('impPassword').value='';
+    setImportFeedback('已登录并保存 · '+d.label+' · 实时额度 '+d.balance,'success');
     await refreshAll();
-  }catch(e){msg.textContent='导入失败: '+e.message}
+  }catch(e){setImportFeedback('登录失败，账号未保存：'+e.message,'error')}
+  finally{button.disabled=false;}
 }
 async function importToken(){
-  const msg=document.getElementById('importMsg');
+  const key=document.getElementById('impKey').value.trim();
+  if(!key){setImportFeedback('请粘贴 Token 或完整会话凭据。','error');return;}
+  setImportFeedback('正在保存 Token 凭据…','busy');
   try{
     const d=await jpost('/admin/api/accounts/import',{
-      label:document.getElementById('impLabel').value,
-      api_key:document.getElementById('impKey').value,
-      proxy:document.getElementById('impProxy').value,
-      balance:Number(document.getElementById('impBalance').value||0),
+      label:document.getElementById('impLabel').value.trim(),
+      api_key:key,
+      proxy:document.getElementById('impTokenProxy').value.trim(),
+      balance:0,
       offline:true
     });
-    msg.textContent='Token 导入成功 id='+d.id+' balance='+d.balance;
+    document.getElementById('impKey').value='';
+    setImportFeedback('Token 已保存 · '+d.label+' · 当前额度 '+d.balance,'success');
     await refreshAll();
-  }catch(e){msg.textContent='导入失败: '+e.message}
+  }catch(e){setImportFeedback('Token 保存失败：'+e.message,'error')}
 }
 async function importBatch(){
-  const msg=document.getElementById('importMsg');
+  const parsed=parseBatchAccounts(document.getElementById('impLines').value);
+  const button=document.getElementById('impBatchSubmit');
+  if(parsed.invalid.length){setImportFeedback(parsed.invalid.join('；'),'error');return;}
+  if(!parsed.entries.length){setImportFeedback('请按“邮箱----密码”每行填写一个账号。','error');return;}
+  button.disabled=true;
+  let success=0;
+  const failures=[];
+  const proxy=document.getElementById('impBatchProxy').value.trim();
   try{
-    const d=await jpost('/admin/api/accounts/batch-import',{
-      lines:document.getElementById('impLines').value,
-      proxy:document.getElementById('impProxy').value,
-      offline:document.getElementById('impOffline').checked
-    });
-    msg.textContent='批量完成 imported='+d.imported+' failed='+d.failed;
-    await refreshAll();
-  }catch(e){msg.textContent='批量失败: '+e.message}
+    for(let index=0;index<parsed.entries.length;index++){
+      const entry=parsed.entries[index];
+      setImportFeedback('正在登录 '+(index+1)+' / '+parsed.entries.length+' · '+entry.email,'busy');
+      try{
+        await jpost('/admin/api/accounts/login',{email:entry.email,password:entry.password,proxy:proxy});
+        success++;
+      }catch(e){failures.push(entry.email+'：'+e.message);}
+    }
+    const summary='批量登录完成 · 成功 '+success+' · 失败 '+failures.length;
+    setImportFeedback(failures.length?summary+'\n'+failures.join('\n'):summary,failures.length?'error':'success');
+    if(success>0)await refreshAll();
+  }finally{button.disabled=false;}
 }
+const subscriptionStateIndex={
+  queued:0,opening_signup:0,waiting_signup:0,captcha_required:0,
+  waiting_magic_link:1,opening_magic_link:1,
+  setting_password:2,opening_checkout:3,waiting_payment:4,syncing_account:5,
+  completed:5
+};
+const subscriptionStateText={
+  queued:'任务已排队',opening_signup:'正在打开隔离浏览器',waiting_signup:'等待 HeyGen 发送验证邮件',captcha_required:'请在弹出的浏览器中完成真人校验',
+  waiting_magic_link:'正在等待最新 Magic Link',opening_magic_link:'正在打开 Magic Link 并建立会话',setting_password:'正在设置 HeyGen 密码',
+  opening_checkout:'正在打开 Pro 月付结算页并应用优惠码',waiting_payment:'Stripe 月付卡表单已打开，请手动填写并确认付款',
+  syncing_account:'付款已回调，正在校验最新额度并保存账号',completed:'Pro 月付已确认，账号和实时额度已保存',
+  failed:'自动开通失败',canceled:'自动开通已取消'
+};
+let subscriptionFlowID=sessionStorage.getItem('heygenstudio.subscription.id')||'';
+let subscriptionPollTimer=0;
+let subscriptionLastIndex=0;
+function subscriptionTerminal(state){return ['completed','failed','canceled'].includes(state)}
+function setSubscriptionMessage(message,state){
+  const target=document.getElementById('subscriptionMsg');
+  target.textContent=message||'';
+  target.className='import-feedback'+(message?' visible':'')+(state?' '+state:'');
+}
+function renderSubscription(status){
+  if(!status)return;
+  const current=subscriptionStateIndex[status.state];
+  if(Number.isInteger(current))subscriptionLastIndex=Math.max(subscriptionLastIndex,current);
+  document.querySelectorAll('[data-subscription-step]').forEach(step=>{
+    const index=Number(step.dataset.subscriptionStep);
+    step.classList.toggle('done',status.state==='completed'||index<subscriptionLastIndex);
+    step.classList.toggle('active',status.state!=='completed'&&status.state!=='failed'&&status.state!=='canceled'&&index===current);
+  });
+  const active=!subscriptionTerminal(status.state);
+  document.getElementById('subscriptionStartButton').disabled=active;
+  document.getElementById('subscriptionCancelButton').hidden=!active;
+  if(status.state==='completed')setSubscriptionMessage(subscriptionStateText.completed+' · 额度 '+status.balance,'success');
+  else if(status.state==='failed')setSubscriptionMessage(status.message,'error');
+  else if(status.state==='canceled')setSubscriptionMessage(subscriptionStateText.canceled,'error');
+  else setSubscriptionMessage(subscriptionStateText[status.state]||status.message,'busy');
+  if(status.state==='completed')refreshAll().catch(()=>{});
+}
+async function pollSubscription(id){
+  if(id!==subscriptionFlowID)return;
+  try{
+    const status=await jget('/admin/api/subscriptions/'+encodeURIComponent(id));
+    renderSubscription(status);
+    if(subscriptionTerminal(status.state)){
+      subscriptionFlowID='';
+      sessionStorage.removeItem('heygenstudio.subscription.id');
+      return;
+    }
+  }catch(e){
+    if(String(e.message).includes('subscription flow not found')){
+      subscriptionFlowID='';
+      sessionStorage.removeItem('heygenstudio.subscription.id');
+      document.getElementById('subscriptionStartButton').disabled=false;
+      document.getElementById('subscriptionCancelButton').hidden=true;
+      setSubscriptionMessage('原任务已结束或服务已重启，请重新开始。','error');
+      return;
+    }
+    setSubscriptionMessage('任务状态读取失败：'+e.message,'error');
+  }
+  if(id===subscriptionFlowID)subscriptionPollTimer=window.setTimeout(()=>pollSubscription(id),1000);
+}
+async function startSubscription(){
+  const button=document.getElementById('subscriptionStartButton');
+  const email=document.getElementById('subscriptionEmail').value.trim();
+  const mailPassword=document.getElementById('subscriptionMailPassword').value;
+  const password=document.getElementById('subscriptionPassword').value;
+  const promo=document.getElementById('subscriptionPromo').value.trim();
+  if(!email.includes('@')||!mailPassword||!password||!promo){setSubscriptionMessage('请填写邮箱、收件箱密码、HeyGen 密码和优惠码。','error');return;}
+  button.disabled=true;
+  setSubscriptionMessage('正在启动自动开通任务……','busy');
+  try{
+    const status=await jpost('/admin/api/subscriptions',{email:email,mail_password:mailPassword,password:password,promo_code:promo,proxy:document.getElementById('subscriptionProxy').value.trim()});
+    subscriptionFlowID=status.id;
+    subscriptionLastIndex=0;
+    sessionStorage.setItem('heygenstudio.subscription.id',subscriptionFlowID);
+    document.getElementById('subscriptionMailPassword').value='';
+    document.getElementById('subscriptionPassword').value='';
+    document.getElementById('subscriptionPromo').value='';
+    renderSubscription(status);
+    window.clearTimeout(subscriptionPollTimer);
+    pollSubscription(subscriptionFlowID);
+  }catch(e){button.disabled=false;setSubscriptionMessage('自动开通未启动：'+e.message,'error');}
+}
+async function cancelSubscription(){
+  if(!subscriptionFlowID)return;
+  try{
+    await jdel('/admin/api/subscriptions/'+encodeURIComponent(subscriptionFlowID));
+    subscriptionFlowID='';
+    sessionStorage.removeItem('heygenstudio.subscription.id');
+    window.clearTimeout(subscriptionPollTimer);
+    setSubscriptionMessage('自动开通已取消（浏览器会话正在关闭）。','error');
+    document.getElementById('subscriptionStartButton').disabled=false;
+    document.getElementById('subscriptionCancelButton').hidden=true;
+  }catch(e){setSubscriptionMessage('取消失败：'+e.message,'error');}
+}
+if(subscriptionFlowID)pollSubscription(subscriptionFlowID);
 async function refreshBalances(){ try{ await jpost('/admin/api/accounts/refresh',{}); await refreshAll(); }catch(e){ alert(e.message); } }
 async function revalidate(id){ await jpost('/admin/api/accounts/'+id+'/revalidate',{}); await refreshAll(); }
 async function relogin(id){

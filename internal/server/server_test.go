@@ -66,6 +66,14 @@ func TestWebAPIRegression(t *testing.T) {
 		status, _ = requestJSON(t, client, http.MethodGet, httpServer.URL+path, nil, nil)
 		requireStatus(t, path, status, http.StatusOK)
 	}
+	status, _ = requestJSON(t, client, http.MethodPost, httpServer.URL+"/admin/api/subscriptions", map[string]any{
+		"email": "invalid",
+	}, nil)
+	requireStatus(t, "invalid subscription start", status, http.StatusBadRequest)
+	status, _ = requestJSON(t, client, http.MethodGet, httpServer.URL+"/admin/api/subscriptions/missing", nil, nil)
+	requireStatus(t, "missing subscription status", status, http.StatusNotFound)
+	status, _ = requestJSON(t, client, http.MethodDelete, httpServer.URL+"/admin/api/subscriptions/missing", nil, nil)
+	requireStatus(t, "missing subscription cancel", status, http.StatusConflict)
 
 	status, imported := requestJSON(t, client, http.MethodPost, httpServer.URL+"/admin/api/accounts/import", map[string]any{
 		"email":    "web-regression@example.test",

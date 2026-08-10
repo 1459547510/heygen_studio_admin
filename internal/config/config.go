@@ -18,21 +18,29 @@ type Config struct {
 	APIKey        string
 	APIKeyEnvFile string
 	// ProviderMode is retained for test configuration; production startup forces "http".
-	ProviderMode string
+	ProviderMode   string
+	MailNodePath   string
+	MailBridgeRoot string
+	MailBridgePort string
+	ChromePath     string
 }
 
 // Load reads configuration from the environment.
 func Load() Config {
 	cwd, _ := os.Getwd()
 	return Config{
-		Host:          envOr("HEYGENSTUDIO_HOST", "127.0.0.1"),
-		Port:          envOr("HEYGENSTUDIO_PORT", "19100"),
-		DBPath:        envOr("HEYGENSTUDIO_DB", filepath.Join(cwd, "data", "app.db")),
-		SessionSecret: os.Getenv("HEYGENSTUDIO_SESSION_SECRET"),
-		AdminPassword: os.Getenv("HEYGENSTUDIO_ADMIN_PASSWORD"),
-		APIKey:        os.Getenv("HEYGENSTUDIO_API_KEY"),
-		APIKeyEnvFile: os.Getenv("HEYGENSTUDIO_API_KEY_ENV_FILE"),
-		ProviderMode:  envOr("HEYGENSTUDIO_PROVIDER", "http"),
+		Host:           envOr("HEYGENSTUDIO_HOST", "127.0.0.1"),
+		Port:           envOr("HEYGENSTUDIO_PORT", "19100"),
+		DBPath:         envOr("HEYGENSTUDIO_DB", filepath.Join(cwd, "data", "app.db")),
+		SessionSecret:  os.Getenv("HEYGENSTUDIO_SESSION_SECRET"),
+		AdminPassword:  os.Getenv("HEYGENSTUDIO_ADMIN_PASSWORD"),
+		APIKey:         os.Getenv("HEYGENSTUDIO_API_KEY"),
+		APIKeyEnvFile:  os.Getenv("HEYGENSTUDIO_API_KEY_ENV_FILE"),
+		ProviderMode:   envOr("HEYGENSTUDIO_PROVIDER", "http"),
+		MailNodePath:   envOr("HEYGENSTUDIO_MAIL_NODE", "node"),
+		MailBridgeRoot: envOr("HEYGENSTUDIO_MAIL_BRIDGE_ROOT", filepath.Join(cwd, "data", "mailbridge")),
+		MailBridgePort: envOr("HEYGENSTUDIO_MAIL_BRIDGE_PORT", "19150"),
+		ChromePath:     os.Getenv("HEYGENSTUDIO_CHROME"),
 	}
 }
 

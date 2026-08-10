@@ -93,6 +93,27 @@ func TestGenerateVideoDoesNotSubmitWithUnknownBalance(t *testing.T) {
 	}
 }
 
+func TestAddAccountWithCredentialPersistsValidatedSession(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	if err := st.SetCredentialKey("test-session-secret-for-browser-credential"); err != nil {
+		t.Fatal(err)
+	}
+	client := heygen.NewMock()
+	client.Balance = 725
+	pool := NewHeyGenPool(st, client)
+	acc, err := pool.AddAccountWithCredential(context.Background(), "browser@example.test", "browser-token", "Password9", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if acc.Balance != 725 || !acc.PasswordStored || acc.APIKey != "browser-token" {
+		t.Fatalf("unexpected persisted account: %+v", acc)
+	}
+}
+
 func TestAddAccountDoesNotPersistWithoutQuota(t *testing.T) {
 	dir := t.TempDir()
 	st, err := store.Open(filepath.Join(dir, "t.db"))

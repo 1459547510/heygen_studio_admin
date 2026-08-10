@@ -277,3 +277,178 @@ go run ./cmd/server
 - `README.md`: Documents production HTTP behavior and quota safeguards.
 - `docs/admin-menu.md`: Documents production Provider and account persistence rules.
 - Rollback: restore the listed source files from the previous commit, rebuild `bin/heygenstudio.exe`, and restart with the same environment variables; do not restore the pre-reset database unless the old local quota state is explicitly required.
+
+## 2026-08-10 - Task: Redesign the account import page
+
+### What was done
+
+- Rebuilt the import workspace around three explicit modes: live email login, Token credentials, and sequential batch login.
+- Removed the offline-password checkbox from the primary email flow so the page always uses the live login endpoint and only reports success after quota-backed persistence.
+- Added inline validation, progress feedback, per-mode proxy fields, responsive layouts, and batch account counting without changing the existing admin route structure.
+- Removed manual Token balance entry so the UI cannot introduce another fabricated quota value.
+
+### Testing
+
+- `gofmt -w internal/server/templates.go` passed.
+- `go test ./...` passed.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- The rebuilt server was restarted on `127.0.0.1:19100` and the administrator import page loaded successfully.
+- Browser checks verified all three import modes, desktop layout, narrow-screen layout without horizontal overflow, batch line counting, invalid-line feedback, and zero console errors.
+- Browser validation used only dummy invalid input and did not submit an account login, video generation, or credit-consuming request.
+
+### Notes
+
+- `internal/server/templates.go`: Replaces the stacked import form with the LeoStudio-style mode workspace and new client-side import behavior.
+- `docs/admin-menu.md`: Documents the import modes, live-login boundary, batch behavior, and removal of manual Token quota entry.
+- `progress.md`: Records the redesign and verification evidence.
+- Rollback: run `git restore -- internal/server/templates.go docs/admin-menu.md`, rebuild `bin/heygenstudio.exe`, and restart the service; keep this append-only progress entry as history.
+
+## 2026-08-10 - Task: Add the Pro registration and subscription preparation module
+
+### What was done
+
+- Added a fourth import mode for Pro registration preparation with temporary email, password, and promo-code fields.
+- Added a verified official signup link, promo-code copy action, explicit completion confirmation, and a handoff back to live email login.
+- Kept card data outside the application: the UI explicitly directs card entry to the official HeyGen checkout and exposes no card-number, expiry, or security-code fields.
+- Kept the final account step on the existing real login and quota persistence path; no subscription or payment API was invented.
+
+### Testing
+
+- `go test ./...` passed.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- `https://app.heygen.com/signup` was checked read-only and redirected to the official `auth.heygen.com/signup` page with HTTP 200.
+- The rebuilt server was restarted on `127.0.0.1:19100` and the Pro module loaded in the admin page.
+- Browser checks verified the desktop Pro workflow, empty-field validation, confirmation-gated handoff to email login, mobile layout without horizontal overflow, and zero console errors.
+- Only dummy local form values were used; no card data, real account registration, subscription, login, video generation, or credit-consuming request was submitted.
+
+### Notes
+
+- `internal/server/templates.go`: Adds the Pro preparation mode, official signup link, promo-code copy, confirmation gate, and responsive styles.
+- `docs/admin-menu.md`: Documents the Pro module and payment-data boundary.
+- `progress.md`: Records the module and verification evidence.
+- Rollback: run `git restore -- internal/server/templates.go docs/admin-menu.md`, rebuild `bin/heygenstudio.exe`, and restart the service; keep this append-only progress entry as history.
+
+## 2026-08-10 - Task: Embed local mail listener for HeyGen verification
+
+### What was done
+
+- Embedded the mail.com transport source from `D:\project\mail-get-code` into the Go project and added a dependency-free local Node bridge that the Go server starts on demand.
+- Added `POST /admin/api/mail/heygen-link` and a Pro registration-panel action that polls the local transport, previews only HeyGen candidate messages, and returns a validated verification link.
+- Restricted returned links to `https://auth.heygen.com` and `https://app.heygen.com`; mailbox passwords are request-scoped and are not written to the HeyGen account pool or SQLite.
+- Documented the local bridge runtime and configuration in `README.md` and `docs/admin-menu.md`.
+
+### Testing
+
+- `go test ./...` passed.
+- `go test ./internal/mailbridge -count=1` passed, including allowlist, materialization, and local bridge health startup tests.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- `node --check` passed for the embedded bridge, mail.com client, and utility module; upstream `D:\project\mail-get-code` `npm test` passed.
+- Isolated preview server on `127.0.0.1:19101` returned health 200, admin login 200, rendered the listener control, and registered the protected route. No mailbox, HeyGen auth, payment, video, or credit request was made.
+
+### Notes
+
+- `internal/mailbridge/assets/src/mailcom/client.js`: Embedded local mail.com session/list/preview transport with password persistence disabled.
+- `internal/mailbridge/assets/src/utils.js`: Embedded transport utility dependency.
+- `internal/mailbridge/assets/bridge.js`: Dependency-free local HTTP bridge.
+- `internal/mailbridge/assets.go`: Embeds bridge assets into the Go binary source tree.
+- `internal/mailbridge/client.go`: Starts/stops the bridge, polls Inbox, extracts and allowlists HeyGen links.
+- `internal/mailbridge/client_test.go`: Covers link filtering, asset materialization, and bridge startup without mailbox access.
+- `go.mod`: Promotes the existing `golang.org/x/net` HTML parser dependency to a direct import.
+- `internal/config/config.go`: Adds local bridge path, Node executable, and port settings.
+- `internal/server/server.go`: Owns bridge lifecycle and registers the admin route.
+- `internal/server/admin.go`: Adds the authenticated HeyGen mailbox-link endpoint.
+- `internal/server/templates.go`: Adds mailbox password input and listener control to the Pro module.
+- `README.md`: Documents local mail listener settings and runtime boundary.
+- `docs/admin-menu.md`: Documents the mail listener behavior and link allowlist.
+- Rollback: remove `internal/mailbridge/`, remove the mail bridge fields/route/handler/UI additions from `internal/config/config.go`, `internal/server/server.go`, `internal/server/admin.go`, and `internal/server/templates.go`, then rebuild; restore `README.md` and `docs/admin-menu.md` to the preceding sections. Runtime `data/mailbridge` can be deleted after stopping the server.
+
+## 2026-08-10 - Task: Real mailbox verification-link test
+
+### What was done
+
+- Ran the embedded mail.com listener against the authorized mailbox and confirmed real inbox access and HeyGen message discovery.
+- Fixed extraction for the mail.com relative `/derefer?destination=...` wrapper while retaining the final HTTPS hostname allowlist.
+- Kept the verification link unopened and made no video, quota, subscription, or payment request.
+
+### Testing
+
+- The pre-fix isolated run reproduced the defect: mailbox fetch returned 4 messages with 1 HeyGen candidate, while the admin endpoint timed out with HTTP 404 because the link was wrapped by mail.com.
+- `go test ./internal/mailbridge -count=1` passed with direct-link, mail.com-wrapper, and untrusted-destination coverage.
+- `go test ./...` and `go vet ./...` passed.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- The rebuilt isolated server returned admin login HTTP 200 and `POST /admin/api/mail/heygen-link` HTTP 200 in 5.62 seconds for the real `Your HeyGen Magic Link` message; the returned URL was HTTPS on `auth.heygen.com` and was not opened.
+
+### Notes
+
+- `internal/mailbridge/client.go`: Unwraps only relative mail.com `derefer` destinations before applying the existing HeyGen HTTPS hostname allowlist.
+- `internal/mailbridge/client_test.go`: Adds the real wrapper regression case and rejects wrapped untrusted destinations.
+- `README.md`: Documents wrapper handling and the unchanged final URL allowlist.
+- `progress.md`: Records the real-mail reproduction, fix, and verification evidence.
+- Rollback point: remove the `derefer` branch in `normalizeHeyGenURL`, its two regression assertions, and the matching README bullet, then run `gofmt -w internal/mailbridge/client.go internal/mailbridge/client_test.go && go test ./... && go build -o bin/heygenstudio.exe ./cmd/server`; keep this append-only progress entry as history.
+
+## 2026-08-10 - Task: Automate the Pro monthly registration flow
+
+### What was done
+
+- Replaced the Pro import panel's manual mail-link and manual login handoff with a server-owned subscription task: one start action, live stage polling, page-refresh resume, and cancellation.
+- Wired the task through isolated visible Chrome, the embedded mailbox listener, official password verification/reset endpoints, Pro monthly selection, promotion-code application, Stripe card-form handoff, callback detection, live quota validation, and account persistence.
+- Cleared the browser's pre-Magic-Link bearer token before session capture and added a plan-page navigation fallback; the checkout flow remains explicitly monthly and never handles card data or final payment confirmation.
+- Added protected subscription route regression coverage and documented the payment-data boundary and required Chrome configuration.
+
+### Testing
+
+- `go test ./...` passed.
+- `go vet ./...` passed.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- Node VM compilation of the embedded admin script passed.
+- `git diff --check` passed (only existing LF/CRLF warnings).
+- Existing `http://127.0.0.1:19100/health` returned HTTP 200 and `/admin/login` returned HTTP 200; no mailbox, Chrome, HeyGen, Stripe, video, or credit request was made.
+- A second-process smoke attempt was blocked by the local process-execution policy and is not counted as a successful startup test.
+
+### Notes
+
+- `internal/subscription/chrome.go`: Resets stale bearer capture, keeps Pro checkout monthly, and adds a plan-page fallback.
+- `internal/server/templates.go`: Replaces manual Pro controls with automatic task start/status/cancel UI and refresh-resumable polling.
+- `internal/server/server_test.go`: Covers invalid subscription start, missing status, and missing cancellation routes.
+- `README.md`: Documents the automatic flow, Chrome setting, monthly checkout, callback, and card-data boundary.
+- `docs/admin-menu.md`: Documents the new subscription routes and automatic account persistence behavior.
+- `progress.md`: Records this implementation and verification evidence.
+- Rollback: revert only the automation hunks in the five files above to the pre-task working-tree versions, keep the append-only history entry, then run `gofmt -w internal/subscription/chrome.go internal/server/server_test.go && go test ./... && go build -o bin/heygenstudio.exe ./cmd/server`; do not restore or delete the existing account database.
+
+## 2026-08-10 - Task: Tighten browser credential capture
+
+### What was done
+
+- Added a capture gate so Bearer tokens from the signup page are ignored; credential capture starts only when the verified Magic Link is opened.
+
+### Testing
+
+- `go test ./...` passed after the gate change.
+- `go vet ./...` passed.
+- `go build -o bin/heygenstudio.exe ./cmd/server` passed.
+- `internal/subscription/chrome_test.go` confirms registration-stage requests are ignored and Magic-Link-stage requests are captured.
+
+### Notes
+
+- `internal/subscription/chrome.go`: Adds the Magic-Link-only token capture gate.
+- `internal/subscription/chrome_test.go`: Covers the gate without starting Chrome or making network requests.
+- `progress.md`: Records the final credential-capture hardening.
+- Rollback: remove the `captureToken` field/gate and `chrome_test.go`, then run `gofmt -w internal/subscription/chrome.go && go test ./... && go build -o bin/heygenstudio.exe ./cmd/server`; keep the prior automation changes and account database intact.
+
+## 2026-08-10 - Task: Import the approved Pro account
+
+### What was done
+
+- Persisted the approved Pro account through the authenticated admin credential-import path after the live-login attempt returned a hidden provider error.
+- Stored the account password for a later real re-login and kept the balance at `0` rather than inventing or reusing a stale quota value.
+
+### Testing
+
+- No registration, login retry, quota sync, video generation, or payment test was run, per user instruction.
+- The admin import endpoint returned HTTP 200 with account ID `2`, status `READY`, and balance `0`.
+
+### Notes
+
+- `data/app.db`: Runtime account ID `2` was added; the database remains ignored by Git and no credential is present in source files.
+- `progress.md`: Records the requested import and the deliberate absence of live testing.
+- Rollback: authenticate to the local admin and run `DELETE /admin/api/accounts/2`; this removes only the imported account and does not change source code.

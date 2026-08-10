@@ -146,6 +146,11 @@ type loginResponse struct {
 	} `json:"data"`
 }
 
+type accountActionResponse struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+
 func (h *HTTPClient) LoginEmail(ctx context.Context, email, password, proxy string) (string, int64, error) {
 	email = strings.TrimSpace(email)
 	password = strings.TrimSpace(password)
@@ -195,6 +200,67 @@ func (h *HTTPClient) LoginEmail(ctx context.Context, email, password, proxy stri
 		return "", 0, &ProviderError{Kind: KindUnavailable, Message: "quota lookup failed after login", Status: 503}
 	}
 	return packed, bal, nil
+}
+
+// RequestPasswordReset asks HeyGen to send an account verification code.
+func (h *HTTPClient) RequestPasswordReset(ctx context.Context, email, proxy string) error {
+	email = strings.TrimSpace(email)
+	if email == "" {
+		return &ProviderError{Kind: KindInvalidRequest, Message: "email is required", Status: 400}
+	}
+	return h.accountAction(ctx, proxy, "/v1/pacific/account/email.request", map[string]any{
+		"product_type": "pacific",
+		"email":        email,
+	})
+}
+
+// VerifyPasswordReset verifies the code before a password update.
+func (h *HTTPClient) VerifyPasswordReset(ctx context.Context, email, code, proxy string) error {
+	if strings.TrimSpace(email) == "" || strings.TrimSpace(code) == "" {
+		return &ProviderError{Kind: KindInvalidRequest, Message: "email and verification code required", Status: 400}
+	}
+	return h.accountAction(ctx, proxy, "/v1/pacific/account/email.verify", map[string]any{
+		"email": strings.TrimSpace(email),
+		"code":  strings.TrimSpace(code),
+	})
+}
+
+// UpdatePassword applies a verified reset code to the HeyGen account.
+func (h *HTTPClient) UpdatePassword(ctx context.Context, email, code, password, proxy string) error {
+	if strings.TrimSpace(email) == "" || strings.TrimSpace(code) == "" || strings.TrimSpace(password) == "" {
+		return &ProviderError{Kind: KindInvalidRequest, Message: "email, verification code, and password required", Status: 400}
+	}
+	return h.accountAction(ctx, proxy, "/v1/pacific/account/password.update", map[string]any{
+		"email":         strings.TrimSpace(email),
+		"new_password":  password,
+		"verified_code": strings.TrimSpace(code),
+	})
+}
+
+func (h *HTTPClient) accountAction(ctx context.Context, proxy, path string, payload map[string]any) error {
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	body, status, _, err := h.doFull(ctx, Session{Proxy: proxy}, http.MethodPost, h.webBase()+path, raw, false)
+	if err != nil {
+		return err
+	}
+	if status >= 400 {
+		return &ProviderError{Kind: ClassifyHTTP(status, string(body)), Message: extractErrorMessage(body, status), Status: status}
+	}
+	var parsed accountActionResponse
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return &ProviderError{Kind: KindUnavailable, Message: "invalid account response", Status: 502}
+	}
+	if parsed.Code != 0 && parsed.Code != 100 {
+		message := strings.TrimSpace(parsed.Message)
+		if message == "" {
+			message = "HeyGen account action failed"
+		}
+		return &ProviderError{Kind: KindAuth, Message: message, Status: 401}
+	}
+	return nil
 }
 
 func (h *HTTPClient) ValidateCredential(ctx context.Context, accessTokenOrKey, proxy string) (int64, error) {
@@ -507,7 +573,7 @@ func (h *HTTPClient) doFull(ctx context.Context, session Session, method, fullUR
 		}
 	}
 	// Login endpoint uses auth.heygen origin.
-	if strings.Contains(fullURL, "/pacific/login") {
+	if strings.Contains(fullURL, "/pacific/login") || strings.Contains(fullURL, "/pacific/account/") {
 		req.Header.Set("Origin", "https://auth.heygen.com")
 		req.Header.Set("Referer", "https://auth.heygen.com/login")
 	}

@@ -137,3 +137,20 @@ docs/               对接与驱动笔记
 go test ./...
 go build -o bin/heygenstudio.exe ./cmd/server
 ```
+
+## Automated Pro subscription flow
+
+The admin import page starts the complete registration workflow with `POST /admin/api/subscriptions` and polls `GET /admin/api/subscriptions/:id`.
+
+- An isolated visible Chrome submits signup, waits for the bundled mail.com listener, opens the latest Magic Link, sets the HeyGen password through the official verification-code endpoints, and selects **Pro monthly** before opening Stripe.
+- The promotion code is applied automatically. The flow stops at the Stripe card form; card number, expiry, CVC, and the final payment confirmation stay in Stripe and never enter this project.
+- After HeyGen redirects to `/callback?callback=subscription`, the server validates the live quota and persists the account/session/password. `DELETE /admin/api/subscriptions/:id` cancels an active flow.
+- Set `HEYGENSTUDIO_CHROME` when Chrome/Edge is not discoverable on `PATH`.
+
+The embedded mailbox listener remains available to the protected `POST /admin/api/mail/heygen-link` endpoint for diagnostics, but the Pro flow uses it internally and no longer requires a manual link handoff.
+
+- The mail.com transport is embedded under `internal/mailbridge/assets`; the application does not read `D:\project\mail-get-code` at runtime or require a separate mail service port.
+- Node.js is used only as a local, dependency-free bridge for the embedded JavaScript transport. Configure `HEYGENSTUDIO_MAIL_NODE` if `node` is not on `PATH`.
+- Runtime sessions are written below `HEYGENSTUDIO_MAIL_BRIDGE_ROOT` (default `data/mailbridge`) and mailbox passwords are not persisted by this integration.
+- mail.com `/derefer` wrappers are unwrapped locally; the final URL must still be HTTPS on `auth.heygen.com` or `app.heygen.com`.
+- Optional settings: `HEYGENSTUDIO_MAIL_BRIDGE_ROOT`, `HEYGENSTUDIO_MAIL_BRIDGE_PORT` (default `19150`), and `HEYGENSTUDIO_MAIL_NODE` (default `node`).

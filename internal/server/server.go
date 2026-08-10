@@ -1,4 +1,4 @@
-﻿package server
+package server
 
 import (
 	"encoding/json"
@@ -11,19 +11,24 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/heygen-studio/heygenstudio/internal/config"
+	"github.com/heygen-studio/heygenstudio/internal/heygen"
+	"github.com/heygen-studio/heygenstudio/internal/mailbridge"
 	"github.com/heygen-studio/heygenstudio/internal/service"
 	"github.com/heygen-studio/heygenstudio/internal/store"
+	"github.com/heygen-studio/heygenstudio/internal/subscription"
 )
 
 // Server is the HTTP surface for Sub2 + admin.
 type Server struct {
-	cfg          config.Config
-	store        *store.Store
-	pool         *service.HeyGenPool
-	queue        *service.QueueManager
-	engine       *gin.Engine
-	apiKeys      *apiKeyStore
-	loginLimiter *loginLimiter
+	cfg           config.Config
+	store         *store.Store
+	pool          *service.HeyGenPool
+	queue         *service.QueueManager
+	engine        *gin.Engine
+	apiKeys       *apiKeyStore
+	loginLimiter  *loginLimiter
+	mailbox       *mailbridge.Client
+	subscriptions *subscription.Manager
 }
 
 // New wires routes and starts the async queue.
@@ -39,6 +44,11 @@ func New(cfg config.Config, st *store.Store, pool *service.HeyGenPool) (*Server,
 		return nil, err
 	}
 	q := service.NewQueueManager(pool, st)
+	mailbox := mailbridge.New(mailbridge.Config{
+		NodePath: cfg.MailNodePath,
+		RootPath: cfg.MailBridgeRoot,
+		Port:     cfg.MailBridgePort,
+	})
 	s := &Server{
 		cfg:          cfg,
 		store:        st,
@@ -46,6 +56,13 @@ func New(cfg config.Config, st *store.Store, pool *service.HeyGenPool) (*Server,
 		queue:        q,
 		apiKeys:      keys,
 		loginLimiter: newLoginLimiter(5, 10*time.Minute),
+		mailbox:      mailbox,
+		subscriptions: subscription.NewManager(
+			mailbox,
+			heygen.NewHTTP(),
+			pool,
+			subscription.NewChromeFactory(cfg.ChromePath),
+		),
 	}
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
@@ -64,6 +81,12 @@ func (s *Server) Run(addr string) error {
 
 // Close stops background workers.
 func (s *Server) Close() error {
+	if s.subscriptions != nil {
+		_ = s.subscriptions.Close()
+	}
+	if s.mailbox != nil {
+		_ = s.mailbox.Close()
+	}
 	if s.queue != nil {
 		return s.queue.Stop()
 	}
@@ -108,6 +131,10 @@ func (s *Server) registerRoutes(r *gin.Engine) {
 	api.PATCH("/accounts/:id", s.handleAdminPatchAccount)
 	api.DELETE("/accounts/:id", s.handleAdminDeleteAccount)
 	api.POST("/accounts/refresh", s.handleAdminRefresh)
+	api.POST("/mail/heygen-link", s.handleAdminHeyGenMailLink)
+	api.POST("/subscriptions", s.handleAdminStartSubscription)
+	api.GET("/subscriptions/:id", s.handleAdminSubscriptionStatus)
+	api.DELETE("/subscriptions/:id", s.handleAdminCancelSubscription)
 	api.GET("/integration", s.handleAdminIntegration)
 	api.POST("/integration/api-key/rotate", s.handleAdminRotateKey) // Sub2 接入 Key，不是 HeyGen 账号
 	api.POST("/videos/generations", s.handleGenerateVideo)

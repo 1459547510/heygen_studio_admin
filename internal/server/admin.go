@@ -1,13 +1,18 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/heygen-studio/heygenstudio/internal/mailbridge"
 	"github.com/heygen-studio/heygenstudio/internal/service"
 	"github.com/heygen-studio/heygenstudio/internal/store"
+	"github.com/heygen-studio/heygenstudio/internal/subscription"
 )
 
 func (s *Server) handleAdminPage(c *gin.Context) {
@@ -369,6 +374,72 @@ func (s *Server) handleAdminRefresh(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"updated": n})
+}
+
+func (s *Server) handleAdminHeyGenMailLink(c *gin.Context) {
+	var body struct {
+		Email        string `json:"email"`
+		MailPassword string `json:"mail_password"`
+		After        string `json:"after"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		writeError(c, http.StatusBadRequest, "invalid json")
+		return
+	}
+	email := strings.TrimSpace(body.Email)
+	if email == "" {
+		writeError(c, http.StatusBadRequest, "mailbox email required")
+		return
+	}
+	after := time.Now()
+	if strings.TrimSpace(body.After) != "" {
+		if parsed, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(body.After)); err == nil {
+			after = parsed
+		}
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Minute+5*time.Second)
+	defer cancel()
+	link, err := s.mailbox.FindHeyGenLink(ctx, email, body.MailPassword, after)
+	if err != nil {
+		if errors.Is(err, mailbridge.ErrLinkNotFound) {
+			writeError(c, http.StatusNotFound, "HeyGen verification link not found")
+			return
+		}
+		writeError(c, http.StatusBadGateway, err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, link)
+}
+
+func (s *Server) handleAdminStartSubscription(c *gin.Context) {
+	var body subscription.StartRequest
+	if err := c.ShouldBindJSON(&body); err != nil {
+		writeError(c, http.StatusBadRequest, "invalid json")
+		return
+	}
+	status, err := s.subscriptions.Start(body)
+	if err != nil {
+		writeError(c, http.StatusBadRequest, err.Error())
+		return
+	}
+	c.JSON(http.StatusAccepted, status)
+}
+
+func (s *Server) handleAdminSubscriptionStatus(c *gin.Context) {
+	status, ok := s.subscriptions.Get(c.Param("id"))
+	if !ok {
+		writeError(c, http.StatusNotFound, "subscription flow not found")
+		return
+	}
+	c.JSON(http.StatusOK, status)
+}
+
+func (s *Server) handleAdminCancelSubscription(c *gin.Context) {
+	if !s.subscriptions.Cancel(c.Param("id")) {
+		writeError(c, http.StatusConflict, "subscription flow cannot be canceled")
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true})
 }
 
 func (s *Server) handleAdminIntegration(c *gin.Context) {
