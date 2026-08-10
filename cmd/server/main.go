@@ -1,10 +1,9 @@
-﻿package main
+package main
 
 import (
 	"context"
 	"log"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/heygen-studio/heygenstudio/internal/config"
@@ -16,6 +15,8 @@ import (
 
 func main() {
 	cfg := config.Load()
+	// Production always uses the real HTTP provider. Mock remains test-only.
+	cfg.ProviderMode = "http"
 
 	st, err := store.Open(cfg.DBPath)
 	if err != nil {
@@ -23,17 +24,10 @@ func main() {
 	}
 	defer st.Close()
 
-	var client heygen.Client
-	switch strings.ToLower(strings.TrimSpace(cfg.ProviderMode)) {
-	case "http", "live", "heygen":
-		h := heygen.NewHTTP()
-		// Pure model generation; default provider is seedance_pro (SD2 path).
-		client = h
-		log.Printf("provider mode: http (pure model GenerateVideoNode, default seedance_pro)")
-	default:
-		client = heygen.NewMock()
-		log.Printf("provider mode: mock")
-	}
+	h := heygen.NewHTTP()
+	var client heygen.Client = h
+	// Pure model generation; default provider is seedance_pro (SD2 path).
+	log.Printf("provider mode: http (pure model GenerateVideoNode, default seedance_pro)")
 
 	pool := service.NewHeyGenPool(st, client)
 	go syncQuotaLoop(pool)

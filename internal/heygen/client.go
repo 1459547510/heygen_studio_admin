@@ -164,9 +164,6 @@ func (m *MockClient) WaitVideo(ctx context.Context, _ Session, generationID stri
 		GenerationID: generationID,
 		MP4URL:       "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
 		CreditCost:   cost,
-		Resolution:   "720p",
-		Duration:     5,
-		Model:        "seedance_2",
 	}, nil
 }
 

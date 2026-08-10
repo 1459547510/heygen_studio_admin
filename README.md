@@ -17,7 +17,7 @@ go mod tidy
 $env:HEYGENSTUDIO_ADMIN_PASSWORD = "change-me-admin"
 $env:HEYGENSTUDIO_API_KEY = "change-me-api-key"
 $env:HEYGENSTUDIO_SESSION_SECRET = "change-me-long-random-secret"
-$env:HEYGENSTUDIO_PROVIDER = "http"   # mock | http
+$env:HEYGENSTUDIO_PROVIDER = "http"   # production is always HTTP; mock is test-only
 
 go run ./cmd/server
 ```
@@ -37,7 +37,7 @@ go run ./cmd/server
 | `HEYGENSTUDIO_API_KEY` | 必填 | Sub2 Bearer Key |
 | `HEYGENSTUDIO_SESSION_SECRET` | 必填 | 会话签名 + 凭据加密 |
 | `HEYGENSTUDIO_API_KEY_ENV_FILE` | 空 | 可热轮换 Key 文件 |
-| `HEYGENSTUDIO_PROVIDER` | `mock` | `mock` 本地联调；`http` 走真实网页 Seedance2 |
+| `HEYGENSTUDIO_PROVIDER` | `http` | 生产启动固定走真实网页 Seedance2；mock 仅用于隔离测试 |
 
 ## Sub2API 对接
 
@@ -93,13 +93,14 @@ curl -X POST "http://127.0.0.1:19100/v1/videos/generations" \
 3. **低额度优先**：`ORDER BY available ASC, last_used ASC`
 4. **每号并发**：默认 2
 5. **失败分类**：400/422 不换号；401/403 冷却；额度不足标 DEPLETED 换号；429/5xx 换号
+6. **未知额度保护**：实时额度不可用且没有可信本地余额时，不提交供应商生成请求
+7. **坏账号隔离**：单个账号凭据无法解密时跳过该账号，不影响其他健康账号调度
 
 ## Provider
 
 | 模式 | 用途 |
 |------|------|
-| `mock` | 本地/测试，返回样例 MP4 |
-| `http` | 真实驱动：邮箱登录 → `seedance2/submit` + `seedance2.batch_get`（默认 `seedance_2`，最短 4s） |
+| `http` | 生产驱动：邮箱登录 → 读取真实额度 → `seedance2/submit` + `seedance2.batch_get`（默认 `seedance_2`，最短 4s） |
 
 后台支持：
 

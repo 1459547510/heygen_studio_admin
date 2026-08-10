@@ -417,7 +417,7 @@ async function importBatch(){
     await refreshAll();
   }catch(e){msg.textContent='批量失败: '+e.message}
 }
-async function refreshBalances(){ await jpost('/admin/api/accounts/refresh',{}); await refreshAll(); }
+async function refreshBalances(){ try{ await jpost('/admin/api/accounts/refresh',{}); await refreshAll(); }catch(e){ alert(e.message); } }
 async function revalidate(id){ await jpost('/admin/api/accounts/'+id+'/revalidate',{}); await refreshAll(); }
 async function relogin(id){
   try{

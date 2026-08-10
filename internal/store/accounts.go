@@ -3,6 +3,7 @@ package store
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 )
@@ -266,10 +267,12 @@ func (s *Store) ListActiveAccountsByAvailableCredits() ([]Account, error) {
 		a.Enabled = enabled == 1
 		a.PasswordStored = passCT != ""
 		if a.APIKey, err = s.decrypt(keyCT); err != nil {
-			return nil, err
+			log.Printf("store: skipping account %d with undecryptable access token", a.ID)
+			continue
 		}
 		if a.Password, err = s.decrypt(passCT); err != nil {
-			return nil, err
+			log.Printf("store: skipping account %d with undecryptable password", a.ID)
+			continue
 		}
 		a.AvailableCredits = a.Balance - reserved
 		if a.AvailableCredits < 0 {

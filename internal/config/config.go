@@ -1,4 +1,4 @@
-﻿package config
+package config
 
 import (
 	"errors"
@@ -17,7 +17,7 @@ type Config struct {
 	AdminPassword string
 	APIKey        string
 	APIKeyEnvFile string
-	// ProviderMode selects the video driver: "mock" or "http".
+	// ProviderMode is retained for test configuration; production startup forces "http".
 	ProviderMode string
 }
 
@@ -32,7 +32,7 @@ func Load() Config {
 		AdminPassword: os.Getenv("HEYGENSTUDIO_ADMIN_PASSWORD"),
 		APIKey:        os.Getenv("HEYGENSTUDIO_API_KEY"),
 		APIKeyEnvFile: os.Getenv("HEYGENSTUDIO_API_KEY_ENV_FILE"),
-		ProviderMode:  envOr("HEYGENSTUDIO_PROVIDER", "mock"),
+		ProviderMode:  envOr("HEYGENSTUDIO_PROVIDER", "http"),
 	}
 }
 

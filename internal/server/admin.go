@@ -358,6 +358,11 @@ func (s *Server) handleAdminDeleteAccount(c *gin.Context) {
 }
 
 func (s *Server) handleAdminRefresh(c *gin.Context) {
+	mode := strings.ToLower(strings.TrimSpace(s.cfg.ProviderMode))
+	if mode != "http" && mode != "live" && mode != "heygen" {
+		writeError(c, http.StatusConflict, "real quota sync requires HEYGENSTUDIO_PROVIDER=http")
+		return
+	}
 	n, err := s.pool.RefreshAccountBalances(c.Request.Context())
 	if err != nil {
 		writeError(c, http.StatusInternalServerError, "refresh failed")

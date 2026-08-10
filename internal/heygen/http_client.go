@@ -186,10 +186,13 @@ func (h *HTTPClient) LoginEmail(ctx context.Context, email, password, proxy stri
 		cookie = buildHeygenSessionCookie(parsed.Data.SessionToken)
 	}
 	packed := PackTokenCookie(tok, cookie)
-	// Best-effort balance after login (read-only).
-	bal := int64(-1)
-	if b, bErr := h.GetBalance(ctx, Session{AccessToken: tok, SessionCookie: cookie, Proxy: proxy}); bErr == nil {
-		bal = b
+	// Account login is only considered successful when the real quota is readable.
+	bal, balErr := h.GetBalance(ctx, Session{AccessToken: tok, SessionCookie: cookie, Proxy: proxy})
+	if balErr != nil {
+		return "", 0, balErr
+	}
+	if bal < 0 {
+		return "", 0, &ProviderError{Kind: KindUnavailable, Message: "quota lookup failed after login", Status: 503}
 	}
 	return packed, bal, nil
 }

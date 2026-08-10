@@ -1,4 +1,4 @@
-﻿package service
+package service
 
 import (
 	"context"
@@ -226,6 +226,8 @@ func (p *HeyGenPool) generateOnAccount(ctx context.Context, acc store.Account, r
 			_ = p.store.DisableAccount(acc.ID, store.StatusDepleted, "low credits", "remaining quota below threshold")
 			return nil, &heygen.ProviderError{Kind: heygen.KindDepleted, Message: "account quota depleted", Status: 402}
 		}
+	} else if acc.Balance <= 0 {
+		return nil, &heygen.ProviderError{Kind: heygen.KindUnavailable, Message: "account balance unavailable", Status: 503}
 	}
 
 	var reservationID int64
@@ -343,7 +345,7 @@ func (p *HeyGenPool) generateOnAccount(ctx context.Context, acc store.Account, r
 			Model:            model,
 			Resolution:       resolution,
 			Duration:         duration,
-			AspectRatio: req.AspectRatio,
+			AspectRatio:      req.AspectRatio,
 		},
 	}
 	_ = p.store.AddGenerationLog(store.GenerationLog{
@@ -439,7 +441,6 @@ func (p *HeyGenPool) ImportAPIKey(ctx context.Context, label, apiKey, proxy stri
 	return p.store.UpsertAccountByAPIKey(label, apiKey, proxy, balance)
 }
 
-
 // ImportCredentials stores email+password for web Seedance2 login.
 func (p *HeyGenPool) ImportCredentials(email, password, proxy string, balance int64) (store.Account, error) {
 	return p.store.ImportCredentials(email, password, proxy, balance)
@@ -452,7 +453,7 @@ func (p *HeyGenPool) AddAccountWithPassword(ctx context.Context, email, password
 		return store.Account{}, err
 	}
 	if bal < 0 {
-		bal = 0
+		return store.Account{}, &heygen.ProviderError{Kind: heygen.KindUnavailable, Message: "account quota unavailable after login", Status: 503}
 	}
 	return p.store.UpsertAccountByEmail(email, token, password, proxy, bal)
 }

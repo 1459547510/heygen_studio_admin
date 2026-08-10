@@ -161,6 +161,7 @@ var aliases = map[string]string{
 	"seedance2.0":   "seedance_2",
 	"sd2":           "seedance_2",
 	"seedance-pro":  "seedance_2",
+	"seedance_pro":  "seedance_2",
 	"seedance-lite": "seedance_lite",
 	"veo":           "veo_3_1",
 	"veo3.1":        "veo_3_1",
